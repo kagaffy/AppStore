@@ -9,20 +9,20 @@ enum CompositionRoot {
     static let appDetailsRepository: AppDetailsRepository = DefaultAppDetailsRepository()
     static let reviewRepository: ReviewRepository = DefaultReviewRepository()
 
-    static var fetchAppsGroupUseCase: FetchAppsGroupUseCase {
-        FetchAppsGroupUseCase(repository: appsGroupRepository)
+    static var fetchAppsGroupUseCase: any FetchAppsGroupUseCase {
+        DefaultFetchAppsGroupUseCase(repository: appsGroupRepository)
     }
 
-    static var fetchAppDetailsUseCase: FetchAppDetailsUseCase {
-        FetchAppDetailsUseCase(repository: appDetailsRepository)
+    static var fetchAppDetailsUseCase: any FetchAppDetailsUseCase {
+        DefaultFetchAppDetailsUseCase(repository: appDetailsRepository)
     }
 
-    static var searchAppsUseCase: SearchAppsUseCase {
-        SearchAppsUseCase(repository: appDetailsRepository)
+    static var searchAppsUseCase: any SearchAppsUseCase {
+        DefaultSearchAppsUseCase(repository: appDetailsRepository)
     }
 
-    static var fetchReviewsUseCase: FetchReviewsUseCase {
-        FetchReviewsUseCase(repository: reviewRepository)
+    static var fetchReviewsUseCase: any FetchReviewsUseCase {
+        DefaultFetchReviewsUseCase(repository: reviewRepository)
     }
 
     @MainActor

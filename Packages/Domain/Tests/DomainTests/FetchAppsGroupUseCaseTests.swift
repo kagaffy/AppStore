@@ -16,7 +16,7 @@ func fetchAppsGroupExecuteReturnsRepositoryResult() async throws {
         ]
     )
     let repository = MockAppsGroupRepository(result: expected)
-    let useCase = FetchAppsGroupUseCase(repository: repository)
+    let useCase = DefaultFetchAppsGroupUseCase(repository: repository)
 
     let group = try await useCase.execute(chart: .topFree)
     #expect(group == expected)

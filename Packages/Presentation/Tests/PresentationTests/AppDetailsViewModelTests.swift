@@ -10,12 +10,10 @@ func appDetailsViewModelLoadsDetailsAndReviews() async throws {
     let reviews = [
         Review(id: 1, name: "A", rating: "5", title: "Great", content: "Nice"),
     ]
-    let detailsRepository = MockAppDetailsRepository(detailsResult: details)
-    let reviewRepository = MockReviewRepository(reviews: reviews)
     let viewModel = AppDetailsViewModel(
         appID: "42",
-        fetchAppDetails: FetchAppDetailsUseCase(repository: detailsRepository),
-        fetchReviews: FetchReviewsUseCase(repository: reviewRepository)
+        fetchAppDetails: MockFetchAppDetailsUseCase(result: details),
+        fetchReviews: MockFetchReviewsUseCase(reviews: reviews)
     )
 
     viewModel.load()

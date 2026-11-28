@@ -1,6 +1,10 @@
 import Foundation
 
-public final class FetchReviewsUseCase: @unchecked Sendable {
+public protocol FetchReviewsUseCase: Sendable {
+    func execute(appID: String) async throws -> [Review]
+}
+
+public final class DefaultFetchReviewsUseCase: FetchReviewsUseCase, @unchecked Sendable {
     private let repository: ReviewRepository
 
     public init(repository: ReviewRepository) {

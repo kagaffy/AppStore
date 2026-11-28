@@ -45,27 +45,21 @@ func waitUntil(
     Issue.record("Timed out waiting for condition")
 }
 
-final class MockAppDetailsRepository: AppDetailsRepository {
-    var detailsResult: AppDetails?
-    var searchResult: [AppDetails]
-    private(set) var searchTerms: [String] = []
+final class MockSearchAppsUseCase: SearchAppsUseCase, @unchecked Sendable {
+    private let result: [AppDetails]
+    private(set) var terms: [String] = []
 
-    init(detailsResult: AppDetails? = nil, searchResult: [AppDetails] = []) {
-        self.detailsResult = detailsResult
-        self.searchResult = searchResult
+    init(result: [AppDetails]) {
+        self.result = result
     }
 
-    func fetchAppDetails(id: String) async throws -> AppDetails? {
-        detailsResult
-    }
-
-    func searchApps(term: String) async throws -> [AppDetails] {
-        searchTerms.append(term)
-        return searchResult
+    func execute(term: String) async throws -> [AppDetails] {
+        terms.append(term)
+        return result
     }
 }
 
-final class MockAppsGroupRepository: AppsGroupRepository {
+final class MockFetchAppsGroupUseCase: FetchAppsGroupUseCase, @unchecked Sendable {
     private let results: [RankingChart: AppsGroup]
     private let failing: Set<RankingChart>
 
@@ -74,7 +68,7 @@ final class MockAppsGroupRepository: AppsGroupRepository {
         self.failing = failing
     }
 
-    func fetchRanking(chart: RankingChart) async throws -> AppsGroup {
+    func execute(chart: RankingChart) async throws -> AppsGroup {
         if failing.contains(chart) {
             throw URLError(.badServerResponse)
         }
@@ -85,14 +79,26 @@ final class MockAppsGroupRepository: AppsGroupRepository {
     }
 }
 
-final class MockReviewRepository: ReviewRepository {
+final class MockFetchAppDetailsUseCase: FetchAppDetailsUseCase, @unchecked Sendable {
+    private let result: AppDetails?
+
+    init(result: AppDetails?) {
+        self.result = result
+    }
+
+    func execute(id: String) async throws -> AppDetails? {
+        result
+    }
+}
+
+final class MockFetchReviewsUseCase: FetchReviewsUseCase, @unchecked Sendable {
     private let reviews: [Review]
 
     init(reviews: [Review]) {
         self.reviews = reviews
     }
 
-    func fetchReviews(appID: String) async throws -> [Review] {
+    func execute(appID: String) async throws -> [Review] {
         reviews
     }
 }

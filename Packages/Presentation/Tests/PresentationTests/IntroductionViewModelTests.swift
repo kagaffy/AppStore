@@ -17,9 +17,9 @@ func introductionViewModelAppendsFetchedGroups() async throws {
             ),
         ]
     )
-    let repository = MockAppsGroupRepository(results: [.topFree: free])
+    let fetchAppsGroup = MockFetchAppsGroupUseCase(results: [.topFree: free])
     let viewModel = IntroductionViewModel(
-        fetchAppsGroup: FetchAppsGroupUseCase(repository: repository),
+        fetchAppsGroup: fetchAppsGroup,
         charts: [.topFree]
     )
 
@@ -34,9 +34,9 @@ func introductionViewModelAppendsFetchedGroups() async throws {
 @MainActor
 @Test
 func introductionViewModelIgnoresFailedCharts() async throws {
-    let repository = MockAppsGroupRepository(results: [:], failing: [.topPaid])
+    let fetchAppsGroup = MockFetchAppsGroupUseCase(results: [:], failing: [.topPaid])
     let viewModel = IntroductionViewModel(
-        fetchAppsGroup: FetchAppsGroupUseCase(repository: repository),
+        fetchAppsGroup: fetchAppsGroup,
         charts: [.topPaid]
     )
 
