@@ -43,6 +43,7 @@ Phase 3（MVVM 抽出）。全画面のロジックを Presentation ViewModel / 
 - Composition Root だけが具象を生成し、上位へは抽象（`any Xxx`）として渡す
 - 単体テストでは **モック実装を protocol 経由で注入**する（ViewModel テストなら UseCase をモック、UseCase テストなら Repository をモック）
 - View / VC は `xxxViewModel` や `DefaultXxxUseCase` に直接依存しない
+- 保持名は型が `xxxObservable` でも **`viewModel`** とする（`observable` というプロパティ名は使わない）
 
 ## 命名規則（型）
 

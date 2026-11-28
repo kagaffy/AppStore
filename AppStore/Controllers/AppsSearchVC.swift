@@ -14,7 +14,7 @@ class AppsSearchVC: BaseViewController {
     @IBOutlet weak var searchBar: UISearchBar!
     @IBOutlet weak var collectionView: UICollectionView!
 
-    private lazy var observable: any AppsSearchObservable = CompositionRoot.makeAppsSearchObservable()
+    private lazy var viewModel: any AppsSearchObservable = CompositionRoot.makeAppsSearchViewModel()
     private var cancellables = Set<AnyCancellable>()
 
     override func viewDidLoad() {
@@ -23,7 +23,7 @@ class AppsSearchVC: BaseViewController {
         registerAllCollectionViewCells(to: collectionView)
         searchBar.setBackgroundImage(UIImage(), for: .any, barMetrics: .default)
         navigationController?.navigationBar.isHidden = true
-        bindObservable()
+        bindViewModel()
     }
 
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
@@ -35,8 +35,8 @@ class AppsSearchVC: BaseViewController {
         }
     }
 
-    private func bindObservable() {
-        observable.resultsPublisher
+    private func bindViewModel() {
+        viewModel.resultsPublisher
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 self?.collectionView.reloadData()
@@ -47,16 +47,16 @@ class AppsSearchVC: BaseViewController {
 
 extension AppsSearchVC: UICollectionViewDataSource, UICollectionViewDelegate, UICollectionViewDelegateFlowLayout {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        observable.results.count
+        viewModel.results.count
     }
 
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let cell = AppsSearchResultCell.dequeue(from: collectionView, for: indexPath, with: observable.results[indexPath.item])
+        let cell = AppsSearchResultCell.dequeue(from: collectionView, for: indexPath, with: viewModel.results[indexPath.item])
         return cell
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        performSegue(withIdentifier: "showAppDetails", sender: observable.results[indexPath.item])
+        performSegue(withIdentifier: "showAppDetails", sender: viewModel.results[indexPath.item])
     }
 
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
@@ -75,7 +75,7 @@ extension AppsSearchVC: UICollectionViewDataSource, UICollectionViewDelegate, UI
 
 extension AppsSearchVC: UISearchBarDelegate {
     func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
-        observable.searchTextDidChange(searchText)
+        viewModel.searchTextDidChange(searchText)
     }
 
     func searchBarTextDidBeginEditing(_ searchBar: UISearchBar) {
@@ -86,7 +86,7 @@ extension AppsSearchVC: UISearchBarDelegate {
         searchBar.setShowsCancelButton(false, animated: true)
         searchBar.text?.removeAll()
         searchBar.resignFirstResponder()
-        observable.clearResults()
+        viewModel.clearResults()
     }
 }
 

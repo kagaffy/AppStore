@@ -17,7 +17,7 @@ class AppDetailsVC: BaseViewController {
     var cellSize: CellSizePresenter = .empty
     var firstImage: UIImage?
 
-    private var observable: (any AppDetailsObservable)?
+    private var viewModel: (any AppDetailsObservable)?
     private var cancellables = Set<AnyCancellable>()
 
     override func viewDidLoad() {
@@ -27,23 +27,23 @@ class AppDetailsVC: BaseViewController {
         navigationController?.navigationBar.isHidden = false
 
         guard let appID else { return }
-        let observable = CompositionRoot.makeAppDetailsObservable(id: appID)
-        self.observable = observable
-        bindObservable(observable)
-        observable.load()
+        let viewModel = CompositionRoot.makeAppDetailsViewModel(id: appID)
+        self.viewModel = viewModel
+        bindViewModel(viewModel)
+        viewModel.load()
     }
 
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         switch (segue.identifier, segue.destination) {
         case let ("showAllReviews", vc as AllReviewsVC):
-            vc.appDetails = observable?.appDetails
-            vc.reviews = observable?.reviews ?? []
+            vc.appDetails = viewModel?.appDetails
+            vc.reviews = viewModel?.reviews ?? []
         default: break
         }
     }
 
-    private func bindObservable(_ observable: any AppDetailsObservable) {
-        observable.appDetailsPublisher
+    private func bindViewModel(_ viewModel: any AppDetailsObservable) {
+        viewModel.appDetailsPublisher
             .receive(on: RunLoop.main)
             .sink { [weak self] details in
                 guard let self else { return }
@@ -60,7 +60,7 @@ class AppDetailsVC: BaseViewController {
             }
             .store(in: &cancellables)
 
-        observable.reviewsPublisher
+        viewModel.reviewsPublisher
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 self?.collectionView.reloadSections([SectionHandler.reviewsSection])
@@ -69,7 +69,7 @@ class AppDetailsVC: BaseViewController {
     }
 
     func fetchImage(width: CGFloat) {
-        guard let urlString = observable?.appDetails?.screenshotUrls.first else { return }
+        guard let urlString = viewModel?.appDetails?.screenshotUrls.first else { return }
 
         if let url = URL(string: urlString) {
             UIImageView().kf.setImage(with: url) { result in
@@ -104,8 +104,8 @@ extension AppDetailsVC: UICollectionViewDataSource, UICollectionViewDelegate, UI
     }
 
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let appDetails = observable?.appDetails
-        let reviews = observable?.reviews
+        let appDetails = viewModel?.appDetails
+        let reviews = viewModel?.reviews
         switch SectionHandler(indexPath.section) {
         case .header:
             let cell = AppDetailsHeaderCell.dequeue(from: collectionView, for: indexPath, with: appDetails)

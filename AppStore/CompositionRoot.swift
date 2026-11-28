@@ -26,17 +26,17 @@ enum CompositionRoot {
     }
 
     @MainActor
-    static func makeAppsSearchObservable() -> any AppsSearchObservable {
+    static func makeAppsSearchViewModel() -> any AppsSearchObservable {
         AppsSearchViewModel(searchApps: searchAppsUseCase)
     }
 
     @MainActor
-    static func makeIntroductionObservable(charts: [RankingChart]) -> any IntroductionObservable {
+    static func makeIntroductionViewModel(charts: [RankingChart]) -> any IntroductionObservable {
         IntroductionViewModel(fetchAppsGroup: fetchAppsGroupUseCase, charts: charts)
     }
 
     @MainActor
-    static func makeAppDetailsObservable(id: String) -> any AppDetailsObservable {
+    static func makeAppDetailsViewModel(id: String) -> any AppDetailsObservable {
         AppDetailsViewModel(
             appID: id,
             fetchAppDetails: fetchAppDetailsUseCase,
