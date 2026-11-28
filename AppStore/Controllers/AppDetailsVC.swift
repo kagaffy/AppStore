@@ -17,7 +17,7 @@ class AppDetailsVC: BaseViewController {
     var cellSize: CellSizePresenter = .empty
     var firstImage: UIImage?
 
-    private var viewModel: AppDetailsViewModel?
+    private var observable: (any AppDetailsObservable)?
     private var cancellables = Set<AnyCancellable>()
 
     override func viewDidLoad() {
@@ -27,34 +27,40 @@ class AppDetailsVC: BaseViewController {
         navigationController?.navigationBar.isHidden = false
 
         guard let appID else { return }
-        let viewModel = CompositionRoot.makeAppDetailsViewModel(id: appID)
-        self.viewModel = viewModel
-        bindViewModel(viewModel)
-        viewModel.load()
+        let observable = CompositionRoot.makeAppDetailsObservable(id: appID)
+        self.observable = observable
+        bindObservable(observable)
+        observable.load()
     }
 
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         switch (segue.identifier, segue.destination) {
         case let ("showAllReviews", vc as AllReviewsVC):
-            vc.appDetails = viewModel?.appDetails
-            vc.reviews = viewModel?.reviews ?? []
+            vc.appDetails = observable?.appDetails
+            vc.reviews = observable?.reviews ?? []
         default: break
         }
     }
 
-    private func bindViewModel(_ viewModel: AppDetailsViewModel) {
-        viewModel.$appDetails
+    private func bindObservable(_ observable: any AppDetailsObservable) {
+        observable.appDetailsPublisher
             .receive(on: RunLoop.main)
             .sink { [weak self] details in
                 guard let self else { return }
-                self.collectionView.reloadSections([SectionHandler.header.rawValue])
-                if details != nil {
+                self.collectionView.reloadSections([
+                    SectionHandler.header.rawValue,
+                    SectionHandler.imagesSection,
+                    SectionHandler.textSection,
+                    SectionHandler.updateSection,
+                    SectionHandler.information.rawValue,
+                ])
+                if details != nil, self.firstImage == nil {
                     self.fetchImage(width: UIScreen.main.bounds.width - 40)
                 }
             }
             .store(in: &cancellables)
 
-        viewModel.$reviews
+        observable.reviewsPublisher
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 self?.collectionView.reloadSections([SectionHandler.reviewsSection])
@@ -63,7 +69,7 @@ class AppDetailsVC: BaseViewController {
     }
 
     func fetchImage(width: CGFloat) {
-        guard let urlString = viewModel?.appDetails?.screenshotUrls.first else { return }
+        guard let urlString = observable?.appDetails?.screenshotUrls.first else { return }
 
         if let url = URL(string: urlString) {
             UIImageView().kf.setImage(with: url) { result in
@@ -98,8 +104,8 @@ extension AppDetailsVC: UICollectionViewDataSource, UICollectionViewDelegate, UI
     }
 
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let appDetails = viewModel?.appDetails
-        let reviews = viewModel?.reviews
+        let appDetails = observable?.appDetails
+        let reviews = observable?.reviews
         switch SectionHandler(indexPath.section) {
         case .header:
             let cell = AppDetailsHeaderCell.dequeue(from: collectionView, for: indexPath, with: appDetails)

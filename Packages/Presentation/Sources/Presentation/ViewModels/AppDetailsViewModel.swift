@@ -3,11 +3,19 @@ import Domain
 import Foundation
 
 @MainActor
-public final class AppDetailsViewModel: ObservableObject {
+public final class AppDetailsViewModel: AppDetailsObservable {
     @Published public private(set) var appDetails: AppDetailsModel?
     @Published public private(set) var reviews: [ReviewModel] = []
 
     public let appID: String
+
+    public var appDetailsPublisher: AnyPublisher<AppDetailsModel?, Never> {
+        $appDetails.eraseToAnyPublisher()
+    }
+
+    public var reviewsPublisher: AnyPublisher<[ReviewModel], Never> {
+        $reviews.eraseToAnyPublisher()
+    }
 
     private let fetchAppDetails: FetchAppDetailsUseCase
     private let fetchReviews: FetchReviewsUseCase

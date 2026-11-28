@@ -3,7 +3,7 @@ import Domain
 import Foundation
 import Presentation
 
-/// Application composition root. Wires AppData implementations to Domain protocols / Presentation ViewModels.
+/// Application composition root. Wires AppData implementations to Domain / Presentation abstractions.
 enum CompositionRoot {
     static let appsGroupRepository: AppsGroupRepository = DefaultAppsGroupRepository()
     static let appDetailsRepository: AppDetailsRepository = DefaultAppDetailsRepository()
@@ -26,17 +26,17 @@ enum CompositionRoot {
     }
 
     @MainActor
-    static func makeAppsSearchViewModel() -> AppsSearchViewModel {
+    static func makeAppsSearchObservable() -> any AppsSearchObservable {
         AppsSearchViewModel(searchApps: searchAppsUseCase)
     }
 
     @MainActor
-    static func makeIntroductionViewModel(charts: [RankingChart]) -> IntroductionViewModel {
+    static func makeIntroductionObservable(charts: [RankingChart]) -> any IntroductionObservable {
         IntroductionViewModel(fetchAppsGroup: fetchAppsGroupUseCase, charts: charts)
     }
 
     @MainActor
-    static func makeAppDetailsViewModel(id: String) -> AppDetailsViewModel {
+    static func makeAppDetailsObservable(id: String) -> any AppDetailsObservable {
         AppDetailsViewModel(
             appID: id,
             fetchAppDetails: fetchAppDetailsUseCase,

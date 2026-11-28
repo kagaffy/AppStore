@@ -3,8 +3,12 @@ import Domain
 import Foundation
 
 @MainActor
-public final class IntroductionViewModel: ObservableObject {
+public final class IntroductionViewModel: IntroductionObservable {
     @Published public private(set) var appsGroups: [AppsGroupModel] = []
+
+    public var appsGroupsPublisher: AnyPublisher<[AppsGroupModel], Never> {
+        $appsGroups.eraseToAnyPublisher()
+    }
 
     private let fetchAppsGroup: FetchAppsGroupUseCase
     private let charts: [RankingChart]

@@ -20,17 +20,17 @@ class IntroductionVC: UIViewController {
         ]
     }
 
-    private var viewModel: IntroductionViewModel?
+    private var observable: (any IntroductionObservable)?
     private var cancellables = Set<AnyCancellable>()
     private var displayedGroupCount = 0
 
     override func viewDidLoad() {
         super.viewDidLoad()
         registerAllCollectionViewCells(to: collectionView)
-        let viewModel = CompositionRoot.makeIntroductionViewModel(charts: charts)
-        self.viewModel = viewModel
-        bindViewModel(viewModel)
-        viewModel.load()
+        let observable = CompositionRoot.makeIntroductionObservable(charts: charts)
+        self.observable = observable
+        bindObservable(observable)
+        observable.load()
     }
 
     override func loadView() {
@@ -51,8 +51,8 @@ class IntroductionVC: UIViewController {
         }
     }
 
-    private func bindViewModel(_ viewModel: IntroductionViewModel) {
-        viewModel.$appsGroups
+    private func bindObservable(_ observable: any IntroductionObservable) {
+        observable.appsGroupsPublisher
             .receive(on: RunLoop.main)
             .sink { [weak self] groups in
                 guard let self else { return }
@@ -84,7 +84,7 @@ extension IntroductionVC: UICollectionViewDataSource, UICollectionViewDelegate, 
         case .appsGroupHeader?:
             0
         case .appsGroup?:
-            viewModel?.appsGroups.count ?? 0
+            observable?.appsGroups.count ?? 0
         default: 0
         }
     }
@@ -94,7 +94,7 @@ extension IntroductionVC: UICollectionViewDataSource, UICollectionViewDelegate, 
         case .appsGroupHeader?:
             return UICollectionViewCell()
         case .appsGroup?:
-            guard let appsGroup = viewModel?.appsGroups[indexPath.item] else {
+            guard let appsGroup = observable?.appsGroups[indexPath.item] else {
                 return UICollectionViewCell()
             }
             let cell = AppsGroupCell.dequeue(from: collectionView, for: indexPath, with: appsGroup)

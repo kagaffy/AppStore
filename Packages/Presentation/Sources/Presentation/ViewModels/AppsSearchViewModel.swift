@@ -3,9 +3,13 @@ import Domain
 import Foundation
 
 @MainActor
-public final class AppsSearchViewModel: ObservableObject {
+public final class AppsSearchViewModel: AppsSearchObservable {
     @Published public private(set) var results: [AppsSearchResultModel] = []
     @Published public private(set) var isLoading = false
+
+    public var resultsPublisher: AnyPublisher<[AppsSearchResultModel], Never> {
+        $results.eraseToAnyPublisher()
+    }
 
     private let searchApps: SearchAppsUseCase
     private var searchTask: Task<Void, Never>?

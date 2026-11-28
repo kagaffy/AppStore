@@ -41,14 +41,16 @@ Phase 3（MVVM 抽出）。全画面のロジックを Presentation ViewModel / 
 
 - `Response` → Domain Entity への変換は AppData（`toDomain()` など）
 - Domain Entity → `Model` への変換は Presentation（ViewModel 付近）
-- ViewModel は `xxxViewModel`。`xxxModel` は画面が持つ表示データ
+- 画面状態の抽象は `xxxObservable`（protocol）。具象は `xxxViewModel` が準拠する
+- View / VC /（将来の）SwiftUI は **`xxxObservable` に依存**し、`xxxViewModel` には直接依存しない（生成は CompositionRoot）
+- `xxxModel` は画面が持つ表示データ
 - 新規コードで `DTO` / `xxxDTO` を作らない
 
 ## UI / 設計
 
 - 現状 UI は既存 UIKit + xib。SwiftUI 化・xib 削除はユーザー担当（エージェントは触らない）
-- MVVM: ロジックは ViewModel / UseCase に置き、ViewController は薄いバインダのみ
-- View / ViewModel / VC は Domain（UseCase）だけに依存し、**AppData を import しない**（配線は CompositionRoot）
+- MVVM: ロジックは ViewModel（`xxxObservable` 実装）/ UseCase に置き、ViewController は薄いバインダのみ
+- View / Observable / VC は Domain（UseCase）だけに依存し、**AppData を import しない**（配線は CompositionRoot）
 - Liquid Glass / 大画面適応は Phase 4。それ以前にデザインシステム全面刷新しない
 
 ## テスト
