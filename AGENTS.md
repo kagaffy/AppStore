@@ -53,13 +53,14 @@ Phase 3（MVVM 抽出）。全画面のロジックを Presentation ViewModel / 
 | ネットワーク JSON 境界 | `xxxResponse` | `AppDetailsResponse`, `AppsGroupResponse` | `AppData` |
 | UI 表示用 | `xxxModel` | `AppDetailsModel`, `AppsGroupModel` | `Presentation` |
 | ドメインの中核 | サフィックスなし（Entity） | `AppDetails`, `AppsGroup`, `Review` | `Domain` |
-| 画面状態の抽象 | `xxxObservable` | `AppsSearchObservable` | `Presentation` |
+| 画面状態の抽象 | `xxxObservable` | `AppsSearchObservable` | `Presentation`（`xxxViewModel` と同一ファイル） |
 | 画面状態の具象 | `xxxViewModel` | `AppsSearchViewModel` | `Presentation` |
 | ユースケース抽象 | `XxxUseCase` | `SearchAppsUseCase` | `Domain` |
 | ユースケース具象 | `DefaultXxxUseCase` | `DefaultSearchAppsUseCase` | `Domain` |
 
 - `Response` → Domain Entity への変換は AppData（`toDomain()` など）
 - Domain Entity → `Model` への変換は Presentation（ViewModel 付近）
+- `xxxObservable` は対応する `xxxViewModel.swift` に同居させる（別ディレクトリに分けない）
 - 新規コードで `DTO` / `xxxDTO` を作らない
 
 ## UI / 設計
