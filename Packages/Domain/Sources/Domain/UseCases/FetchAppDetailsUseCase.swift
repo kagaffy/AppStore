@@ -1,6 +1,10 @@
 import Foundation
 
-public final class FetchAppDetailsUseCase {
+public protocol FetchAppDetailsUseCase: Sendable {
+    func execute(id: String) async throws -> AppDetails?
+}
+
+public final class DefaultFetchAppDetailsUseCase: FetchAppDetailsUseCase, @unchecked Sendable {
     private let repository: AppDetailsRepository
 
     public init(repository: AppDetailsRepository) {

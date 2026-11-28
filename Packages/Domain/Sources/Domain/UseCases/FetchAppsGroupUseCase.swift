@@ -1,6 +1,10 @@
 import Foundation
 
-public final class FetchAppsGroupUseCase {
+public protocol FetchAppsGroupUseCase: Sendable {
+    func execute(chart: RankingChart) async throws -> AppsGroup
+}
+
+public final class DefaultFetchAppsGroupUseCase: FetchAppsGroupUseCase, @unchecked Sendable {
     private let repository: AppsGroupRepository
 
     public init(repository: AppsGroupRepository) {

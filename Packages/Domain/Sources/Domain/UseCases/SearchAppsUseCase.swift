@@ -1,6 +1,10 @@
 import Foundation
 
-public final class SearchAppsUseCase {
+public protocol SearchAppsUseCase: Sendable {
+    func execute(term: String) async throws -> [AppDetails]
+}
+
+public final class DefaultSearchAppsUseCase: SearchAppsUseCase, @unchecked Sendable {
     private let repository: AppDetailsRepository
 
     public init(repository: AppDetailsRepository) {
