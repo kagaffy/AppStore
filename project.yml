@@ -158,4 +158,4 @@ packages:
     path: Packages/Presentation
   Kingfisher:
     url: https://github.com/onevcat/Kingfisher
-    from: 8.16.0
+    from: 8.17.2
